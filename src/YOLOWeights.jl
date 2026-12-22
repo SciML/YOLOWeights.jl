@@ -79,11 +79,15 @@ _ult_family(name) =
 # Constructors that keep the registry table below readable. The URL is always
 # derived from the name, so a key can never point at a mismatched asset.
 _ult(name, sha; task = :detect, input = 640, classes = 80, note) =
-    name => ModelSpec(name * ".onnx", ULTRALYTICS_RELEASE * name * ".onnx",
-                      sha, task, _ult_family(name), :AGPL3, input, classes, note)
+    name => ModelSpec(
+    name * ".onnx", ULTRALYTICS_RELEASE * name * ".onnx",
+    sha, task, _ult_family(name), :AGPL3, input, classes, note
+)
 _yolox(name, sha; input = 640, note) =
-    name => ModelSpec(name * ".onnx", YOLOX_RELEASE * name * ".onnx",
-                      sha, :detect, :yolox, :Apache2, input, 80, note)
+    name => ModelSpec(
+    name * ".onnx", YOLOX_RELEASE * name * ".onnx",
+    sha, :detect, :yolox, :Apache2, input, 80, note
+)
 
 # Output-layout notes shared across sizes of a family. All shapes below were
 # read from the ONNX graphs of the pinned files (anchor counts are for the
@@ -115,10 +119,12 @@ const MODELS = Dict{String, ModelSpec}(
     _ult("yolov8m", "3aa21a2bbcb5e374a5802c05c0a68795470dbe67caf6eec15b1802e236692407"; note = _V8_DETECT),
     _ult("yolov8l", "717d57246757ab2e8cdf9770d31987a1ce7fad4165b2820b3d99bc4798c0a75c"; note = _V8_DETECT),
     _ult("yolov8x", "fd6787fbef379d84120e258b09742e8d378ea8fdc40e4b8754e11a905dff2f77"; note = _V8_DETECT),
-    _ult("yolo11n", "634279b40c07c6391472c51ad45b81ebc48706a9a1fe72dd3396322acd0c053b";
-         input = 0, note = "as yolov8n, but a dynamic-axes export: input \
+    _ult(
+        "yolo11n", "634279b40c07c6391472c51ad45b81ebc48706a9a1fe72dd3396322acd0c053b";
+        input = 0, note = "as yolov8n, but a dynamic-axes export: input \
 [batch, 3, height, width], output [batch, 84, anchors] -- the one dynamic \
-model in the Ultralytics set"),
+model in the Ultralytics set"
+    ),
     _ult("yolo11s", "21d6650c5097610c92c76ce5e4b717976059169eaea4962035b90c6a92c07a8f"; note = _V8_DETECT),
     _ult("yolo11m", "8a37b5c53ff642831aa454156b548ec2cf2537827445385c3e1c1b276cb666a3"; note = _V8_DETECT),
     _ult("yolo11l", "8237b045952af25c3c22d8b7424110e86342ea6cf2c4c32d1c096b864bc1b555"; note = _V8_DETECT),
@@ -130,71 +136,115 @@ model in the Ultralytics set"),
     _ult("yolo26x", "88568299de91d4967f239a062c9f1619f695ebd05de73cd66b8f589591aaeb0a"; note = _26_DETECT),
 
     # -- Ultralytics task variants, nano size ---------------------------
-    _ult("yolov8n-seg", "0481e3434424d7a07fff3e6ee4e338e286abf6fe252c1a41ef4a6cacdf2d18f0";
-         task = :segment, note = "[1, 116, 8400] (4 box + 80 classes + 32 mask \
-coefficients) plus mask protos [1, 32, 160, 160]"),
-    _ult("yolov8n-pose", "4abcdec00c4c9891244ffa57a384195ae0d7a56cada809ecde422847e8f669d1";
-         task = :pose, classes = 1, note = "[1, 56, 8400]: 4 box + 1 person \
-score + 17 keypoints x (x, y, conf)"),
-    _ult("yolov8n-obb", "71b1cd4feeeaa50759aea0f77981b119ac10e68ae51862842dece795f1cd4669";
-         task = :obb, input = 1024, classes = 15, note = "[1, 20, 21504]: \
-4 box + 15 DOTA class scores + rotation angle"),
-    _ult("yolov8n-cls", "aa93a10489da776492e9005a9677f2aca3b1db40994e199f54b80131e76ef04d";
-         task = :classify, classes = 1000, note = "[1, 1000] ImageNet scores; \
-note this one is exported at 640 input, unlike the 224 of yolo11n/yolo26n-cls"),
-    _ult("yolo11n-seg", "0bc32bc92e985b881141ef9bd2216e2a746f70519d0d24da9fc85decc4428cf4";
-         task = :segment, note = "[1, 116, 8400] (4 box + 80 classes + 32 mask \
-coefficients) plus mask protos [1, 32, 160, 160]"),
-    _ult("yolo11n-pose", "93e2866b0ce678f99b4dd88af0c12e9ea2edf079a361dc2ecbc6226b77ff6408";
-         task = :pose, classes = 1, note = "[1, 56, 8400]: 4 box + 1 person \
-score + 17 keypoints x (x, y, conf)"),
-    _ult("yolo11n-obb", "848c74ea8a2bd18c426355d536c6d0be567f81ae843740b88a91b153e9012bf9";
-         task = :obb, input = 1024, classes = 15, note = "[1, 20, 21504]: \
-4 box + 15 DOTA class scores + rotation angle"),
-    _ult("yolo11n-cls", "2d2f6414daeced6c518bb13f92b17fc1dbcaad60278b8f3ed5edd341c35abcd4";
-         task = :classify, input = 224, classes = 1000, note = "[1, 1000] \
-ImageNet scores"),
-    _ult("yolo26n-seg", "711e0ef837c677ae4006f65fe503a62a6b0529979f4828ed50b674a7482b7d2e";
-         task = :segment, note = "NMS-free: [1, 300, 38] final rows (6 as \
-detect + 32 mask coefficients) plus mask protos [1, 32, 160, 160]"),
-    _ult("yolo26n-pose", "93fc5e1d6b7690f33b4e1d60d6e9aec1cea14bdbc361bfae11778969be662078";
-         task = :pose, classes = 1, note = "NMS-free: [1, 300, 57] final rows \
-(6 as detect + 17 keypoints x (x, y, conf))"),
-    _ult("yolo26n-obb", "02f7c539600296d7389341280beb82da810b15dc09c54cf2bc70f7f610331b38";
-         task = :obb, input = 1024, classes = 15, note = "NMS-free: \
-[1, 300, 7] final rows (6 as detect + rotation angle)"),
-    _ult("yolo26n-cls", "4592c7decf302241346fad321d7f155ff796bfc441086426848b0d7175bd20a1";
-         task = :classify, input = 224, classes = 1000, note = "[1, 1000] \
-ImageNet scores"),
-    _ult("yolo26n-depth", "6583ec12521a7e75eacb209db63393158c7e0e772cda9fdad8c8c0fe74af2a1e";
-         task = :depth, input = 768, classes = 0, note = "monocular depth map \
+    _ult(
+        "yolov8n-seg", "0481e3434424d7a07fff3e6ee4e338e286abf6fe252c1a41ef4a6cacdf2d18f0";
+        task = :segment, note = "[1, 116, 8400] (4 box + 80 classes + 32 mask \
+coefficients) plus mask protos [1, 32, 160, 160]"
+    ),
+    _ult(
+        "yolov8n-pose", "4abcdec00c4c9891244ffa57a384195ae0d7a56cada809ecde422847e8f669d1";
+        task = :pose, classes = 1, note = "[1, 56, 8400]: 4 box + 1 person \
+score + 17 keypoints x (x, y, conf)"
+    ),
+    _ult(
+        "yolov8n-obb", "71b1cd4feeeaa50759aea0f77981b119ac10e68ae51862842dece795f1cd4669";
+        task = :obb, input = 1024, classes = 15, note = "[1, 20, 21504]: \
+4 box + 15 DOTA class scores + rotation angle"
+    ),
+    _ult(
+        "yolov8n-cls", "aa93a10489da776492e9005a9677f2aca3b1db40994e199f54b80131e76ef04d";
+        task = :classify, classes = 1000, note = "[1, 1000] ImageNet scores; \
+note this one is exported at 640 input, unlike the 224 of yolo11n/yolo26n-cls"
+    ),
+    _ult(
+        "yolo11n-seg", "0bc32bc92e985b881141ef9bd2216e2a746f70519d0d24da9fc85decc4428cf4";
+        task = :segment, note = "[1, 116, 8400] (4 box + 80 classes + 32 mask \
+coefficients) plus mask protos [1, 32, 160, 160]"
+    ),
+    _ult(
+        "yolo11n-pose", "93e2866b0ce678f99b4dd88af0c12e9ea2edf079a361dc2ecbc6226b77ff6408";
+        task = :pose, classes = 1, note = "[1, 56, 8400]: 4 box + 1 person \
+score + 17 keypoints x (x, y, conf)"
+    ),
+    _ult(
+        "yolo11n-obb", "848c74ea8a2bd18c426355d536c6d0be567f81ae843740b88a91b153e9012bf9";
+        task = :obb, input = 1024, classes = 15, note = "[1, 20, 21504]: \
+4 box + 15 DOTA class scores + rotation angle"
+    ),
+    _ult(
+        "yolo11n-cls", "2d2f6414daeced6c518bb13f92b17fc1dbcaad60278b8f3ed5edd341c35abcd4";
+        task = :classify, input = 224, classes = 1000, note = "[1, 1000] \
+ImageNet scores"
+    ),
+    _ult(
+        "yolo26n-seg", "711e0ef837c677ae4006f65fe503a62a6b0529979f4828ed50b674a7482b7d2e";
+        task = :segment, note = "NMS-free: [1, 300, 38] final rows (6 as \
+detect + 32 mask coefficients) plus mask protos [1, 32, 160, 160]"
+    ),
+    _ult(
+        "yolo26n-pose", "93fc5e1d6b7690f33b4e1d60d6e9aec1cea14bdbc361bfae11778969be662078";
+        task = :pose, classes = 1, note = "NMS-free: [1, 300, 57] final rows \
+(6 as detect + 17 keypoints x (x, y, conf))"
+    ),
+    _ult(
+        "yolo26n-obb", "02f7c539600296d7389341280beb82da810b15dc09c54cf2bc70f7f610331b38";
+        task = :obb, input = 1024, classes = 15, note = "NMS-free: \
+[1, 300, 7] final rows (6 as detect + rotation angle)"
+    ),
+    _ult(
+        "yolo26n-cls", "4592c7decf302241346fad321d7f155ff796bfc441086426848b0d7175bd20a1";
+        task = :classify, input = 224, classes = 1000, note = "[1, 1000] \
+ImageNet scores"
+    ),
+    _ult(
+        "yolo26n-depth", "6583ec12521a7e75eacb209db63393158c7e0e772cda9fdad8c8c0fe74af2a1e";
+        task = :depth, input = 768, classes = 0, note = "monocular depth map \
 [1, 1, 768, 768] in METRES, near = small, clamped by the graph to \
 0.0151 .. 122.25 m; the head ends exp(clip(logit, -4, 5) + cal_b) with \
 cal_b = -0.19384765625, and the last node is a 4x Resize, so the prediction is \
-192 x 192 upsampled"),
-    _ult("yolo26n-sem", "7b3881f57103a42a14c40737885346f3349fa0387c9a4ecaa3cc348b3c0c4e9d";
-         task = :semantic, input = 1024, classes = 0, note = "per-pixel map \
-[1, 1024, 1024]; class vocabulary unverified"),
-    _ult("yolo26n-reid", "8529c383197ae4c468eda535d1b165f8b4162cf17bf5fbcff49c7cb6455bc0bb";
-         task = :reid, input = 0, classes = 0, note = "dynamic-axes export; \
-512-d appearance embeddings [batch, 512] for re-identification"),
+192 x 192 upsampled"
+    ),
+    _ult(
+        "yolo26n-sem", "7b3881f57103a42a14c40737885346f3349fa0387c9a4ecaa3cc348b3c0c4e9d";
+        task = :semantic, input = 1024, classes = 0, note = "per-pixel map \
+[1, 1024, 1024]; class vocabulary unverified"
+    ),
+    _ult(
+        "yolo26n-reid", "8529c383197ae4c468eda535d1b165f8b4162cf17bf5fbcff49c7cb6455bc0bb";
+        task = :reid, input = 0, classes = 0, note = "dynamic-axes export; \
+512-d appearance embeddings [batch, 512] for re-identification"
+    ),
 
     # -- YOLOX, 80-class COCO, Apache-2.0 --------------------------------
-    _yolox("yolox_nano", "c789161ed43c8269fcd4e67c67eeeb4e80c622da2eb296a20bc6007bd18a0b7d";
-           input = 416, note = _YOLOX_DETECT * "; A = 3549 at 416 input"),
-    _yolox("yolox_tiny", "427cc366d34e27ff7a03e2899b5e3671425c262ea2291f88bb942bc1cc70b0f7";
-           input = 416, note = _YOLOX_DETECT * "; A = 3549 at 416 input"),
-    _yolox("yolox_s", "c5c2d13e59ae883e6af3b45daea64af4833a4951c92d116ec270d9ddbe998063";
-           note = _YOLOX_DETECT * "; A = 8400 at 640 input"),
-    _yolox("yolox_m", "21ff6cfdeb53b013bac2249599e55f00bff3cfdfdab37ed7a4620818c1d15b3f";
-           note = _YOLOX_DETECT * "; A = 8400 at 640 input"),
-    _yolox("yolox_l", "7860ae79de6c89a3c1eb72ae9a2756c0ccfbe04b7791bb5880afabd97855a411";
-           note = _YOLOX_DETECT * "; A = 8400 at 640 input"),
-    _yolox("yolox_x", "c892d7aaf1c4746d8a4d675bec669a4db4f434b4ee1efb654bc9b353379c7c55";
-           note = _YOLOX_DETECT * "; A = 8400 at 640 input"),
-    _yolox("yolox_darknet", "10ccc527877c6ee5596929c4b3eee5ad6a78038647260bc9abdfce9a0df55d05";
-           note = _YOLOX_DETECT * "; A = 8400 at 640 input; the YOLOv3-style \
-Darknet-53 backbone variant"),
+    _yolox(
+        "yolox_nano", "c789161ed43c8269fcd4e67c67eeeb4e80c622da2eb296a20bc6007bd18a0b7d";
+        input = 416, note = _YOLOX_DETECT * "; A = 3549 at 416 input"
+    ),
+    _yolox(
+        "yolox_tiny", "427cc366d34e27ff7a03e2899b5e3671425c262ea2291f88bb942bc1cc70b0f7";
+        input = 416, note = _YOLOX_DETECT * "; A = 3549 at 416 input"
+    ),
+    _yolox(
+        "yolox_s", "c5c2d13e59ae883e6af3b45daea64af4833a4951c92d116ec270d9ddbe998063";
+        note = _YOLOX_DETECT * "; A = 8400 at 640 input"
+    ),
+    _yolox(
+        "yolox_m", "21ff6cfdeb53b013bac2249599e55f00bff3cfdfdab37ed7a4620818c1d15b3f";
+        note = _YOLOX_DETECT * "; A = 8400 at 640 input"
+    ),
+    _yolox(
+        "yolox_l", "7860ae79de6c89a3c1eb72ae9a2756c0ccfbe04b7791bb5880afabd97855a411";
+        note = _YOLOX_DETECT * "; A = 8400 at 640 input"
+    ),
+    _yolox(
+        "yolox_x", "c892d7aaf1c4746d8a4d675bec669a4db4f434b4ee1efb654bc9b353379c7c55";
+        note = _YOLOX_DETECT * "; A = 8400 at 640 input"
+    ),
+    _yolox(
+        "yolox_darknet", "10ccc527877c6ee5596929c4b3eee5ad6a78038647260bc9abdfce9a0df55d05";
+        note = _YOLOX_DETECT * "; A = 8400 at 640 input; the YOLOv3-style \
+Darknet-53 backbone variant"
+    ),
 )
 
 """
@@ -209,10 +259,12 @@ YOLOWeights.available(family = :yolo26)
 ```
 """
 function available(; task = nothing, family = nothing, license = nothing)
-    names = String[name for (name, s) in MODELS if
-                   (task === nothing || s.task === task) &&
-                   (family === nothing || s.family === family) &&
-                   (license === nothing || s.license === license)]
+    names = String[
+        name for (name, s) in MODELS if
+            (task === nothing || s.task === task) &&
+            (family === nothing || s.family === family) &&
+            (license === nothing || s.license === license)
+    ]
     return sort!(names)
 end
 
@@ -224,8 +276,11 @@ class count, and what the raw output tensors mean.
 """
 function spec(name::AbstractString)
     s = get(MODELS, name, nothing)
-    s === nothing && throw(ArgumentError(
-        "unknown model $(repr(name)); available: $(join(available(), ", "))"))
+    s === nothing && throw(
+        ArgumentError(
+            "unknown model $(repr(name)); available: $(join(available(), ", "))"
+        )
+    )
     return s
 end
 
@@ -239,7 +294,7 @@ license(name::AbstractString) = spec(name).license
 
 function _verifies(path::AbstractString, hash::AbstractString)
     isfile(path) || return false
-    open(path) do io
+    return open(path) do io
         bytes2hex(sha256(io)) == hash
     end
 end
