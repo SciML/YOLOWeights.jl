@@ -12,8 +12,10 @@ using SHA: sha256
 
 sha_of(path) = open(io -> bytes2hex(sha256(io)), path)
 
-const SMALLEST = Dict(:yolov8 => "yolov8n", :yolo11 => "yolo11n",
-                      :yolo26 => "yolo26n", :yolox => "yolox_nano")
+const SMALLEST = Dict(
+    :yolov8 => "yolov8n", :yolo11 => "yolo11n",
+    :yolo26 => "yolo26n", :yolox => "yolox_nano"
+)
 
 @testset "YOLOWeights" begin
     @testset "registry hygiene, every entry" begin
@@ -22,16 +24,20 @@ const SMALLEST = Dict(:yolov8 => "yolov8n", :yolo11 => "yolo11n",
             @test s.file == name * ".onnx"
             @test endswith(s.url, "/" * s.file)
             if s.family === :yolox
-                @test startswith(s.url,
-                    "https://github.com/Megvii-BaseDetection/YOLOX/releases/download/")
+                @test startswith(
+                    s.url,
+                    "https://github.com/Megvii-BaseDetection/YOLOX/releases/download/"
+                )
                 @test s.license === :Apache2
             else
-                @test startswith(s.url,
-                    "https://github.com/ultralytics/assets/releases/download/")
+                @test startswith(
+                    s.url,
+                    "https://github.com/ultralytics/assets/releases/download/"
+                )
                 @test s.license === :AGPL3
             end
             @test s.task in
-                  (:detect, :segment, :pose, :obb, :classify, :depth, :semantic, :reid)
+                (:detect, :segment, :pose, :obb, :classify, :depth, :semantic, :reid)
             @test s.family in (:yolov8, :yolo11, :yolo26, :yolox)
             @test s.input >= 0            # 0 = dynamic-axes export
             @test s.classes >= 0          # 0 = concept does not apply
@@ -60,12 +66,14 @@ const SMALLEST = Dict(:yolov8 => "yolov8n", :yolo11 => "yolo11n",
 
         # Filters compose, and agree with the registry they filter.
         @test available(task = :detect, license = :Apache2) ==
-              available(family = :yolox)
+            available(family = :yolox)
         @test length(available(task = :detect)) == 22
         @test available(task = :depth) == ["yolo26n-depth"]
         @test isempty(available(family = :yolox, task = :segment))
-        @test sum(length(available(family = f)) for f in
-                  (:yolov8, :yolo11, :yolo26, :yolox)) == length(available())
+        @test sum(
+            length(available(family = f)) for f in
+                (:yolov8, :yolo11, :yolo26, :yolox)
+        ) == length(available())
 
         @test spec("yolov8n").input == 640
         @test spec("yolo11n").input == 0          # the dynamic-axes export
