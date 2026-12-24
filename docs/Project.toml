@@ -4,3 +4,4 @@ YOLOWeights = "722872b1-c579-4a5e-a0dd-84f351b58b7d"
 
 [compat]
 Documenter = "1"
+YOLOWeights = "0.1.1"
